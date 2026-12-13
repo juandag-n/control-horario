@@ -178,7 +178,7 @@
             </div>
         </div>
 
-        <!-- NUEVA Tabla de Gestión de Trabajadores -->
+        <!-- Tabla de Gestión de Trabajadores -->
         <div class="table-card">
             <div class="table-header">
                 <h3><i class="fa-solid fa-users"></i> Gestión de Trabajadores</h3>
@@ -213,11 +213,22 @@
                         </td>
                         <td>
                             {% if t.rol != 'admin' %}
-                            <form method="POST" action="{{ url_for('eliminar_trabajador', usuario_id=t.id) }}" onsubmit="return confirm('¿Estás seguro de que quieres eliminar a este trabajador? Se borrarán todos sus registros.');">
-                                <button type="submit" class="btn-adjust" style="color: #d9534f; border-color: #d9534f;">
-                                    <i class="fa-solid fa-trash"></i> Eliminar
-                                </button>
-                            </form>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <!-- Formulario para cambiar contraseña -->
+                                <form method="POST" action="{{ url_for('cambiar_password', usuario_id=t.id) }}" style="display: flex; gap: 5px; margin: 0;">
+                                    <input type="text" name="nueva_password" placeholder="Nueva clave" required style="width: 100px; padding: 5px; border: 1px solid #ccd; border-radius: 4px; font-size: 0.8rem;">
+                                    <button type="submit" class="btn-adjust" style="color: #1f5f69; border-color: #1f5f69;" onclick="return confirm('¿Seguro que quieres cambiar la contraseña de este trabajador?');">
+                                        <i class="fa-solid fa-key"></i> Cambiar
+                                    </button>
+                                </form>
+                                
+                                <!-- Formulario para eliminar -->
+                                <form method="POST" action="{{ url_for('eliminar_trabajador', usuario_id=t.id) }}" onsubmit="return confirm('¿Estás seguro de que quieres eliminar a este trabajador? Se borrarán todos sus registros.');" style="margin: 0;">
+                                    <button type="submit" class="btn-adjust" style="color: #d9534f; border-color: #d9534f;">
+                                        <i class="fa-solid fa-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
                             {% else %}
                             <span style="color:#aaa; font-size:0.8rem;">Protegido</span>
                             {% endif %}
