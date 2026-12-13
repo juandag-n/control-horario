@@ -1,32 +1,247 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>Bienvenido, {{ current_user.username }}</h1>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efilogistica - Mi Jornada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f7f9; background-image: linear-gradient(#e5eaf0 1px, transparent 1px), linear-gradient(90deg, #e5eaf0 1px, transparent 1px); background-size: 20px 20px; color: #333; }
+        
+        /* Barra Superior */
+        .navbar { background: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; }
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .nav-left i { font-size: 1.5rem; color: #1f5f69; }
+        .nav-left h1 { font-size: 1.2rem; color: #1f5f69; font-weight: bold; }
+        .nav-divider { width: 1px; height: 25px; background: #ccc; }
+        .nav-left span { font-weight: 600; color: #555; }
+        .badge { background: #e0f2f1; color: #1f5f69; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 10px; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-right i { color: #777; font-size: 1.2rem; cursor: pointer; }
+        .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #444; }
+        .btn-logout { padding: 8px 15px; border: 1px solid #ccc; border-radius: 8px; text-decoration: none; color: #555; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+        .btn-logout:hover { background: #f0f0f0; }
 
-{% for msg in mensajes %}
-    <div class="{% if msg.tipo == 'llamado_atencion' %}atencion{% else %}aviso{% endif %}">
-        <strong>{% if msg.tipo == 'llamado_atencion' %}⚠️ Llamado de atención{% else %}📢 Aviso{% endif %}:</strong>
-        {{ msg.contenido }}
+        /* Contenedor Principal */
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .header-title h2 { color: #1a2b3c; font-size: 1.6rem; margin-bottom: 5px; }
+        .header-title p { color: #667; font-size: 0.9rem; margin-bottom: 20px; }
+
+        /* Tarjetas */
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; margin-bottom: 20px; }
+        .card-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #edf2f7; padding-bottom: 15px; }
+        .card-icon { background: #e0f2f1; color: #1f5f69; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 8px; font-size: 1.2rem; }
+        .card-title h3 { color: #1a2b3c; font-size: 1.1rem; margin-bottom: 3px; }
+        .card-title p { color: #889; font-size: 0.8rem; }
+
+        /* Alertas / Mensajes */
+        .msg-aviso { background: #e3f2fd; border-left: 4px solid #1976d2; padding: 15px; border-radius: 8px; margin-bottom: 15px; color: #0d47a1; }
+        .msg-atencion { background: #ffebee; border-left: 4px solid #d32f2f; padding: 15px; border-radius: 8px; margin-bottom: 15px; color: #b71c1c; }
+        
+        /* Reloj y Botones de Fichaje */
+        .clock-container { text-align: center; padding: 20px 0; }
+        .clock-display { font-size: 3rem; font-weight: bold; color: #1f5f69; margin-bottom: 5px; }
+        .date-display { color: #667; margin-bottom: 25px; }
+        
+        .action-buttons { display: flex; justify-content: center; gap: 15px; }
+        .btn-fichar { padding: 15px 30px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; text-decoration: none; transition: transform 0.2s; }
+        .btn-fichar:hover { transform: translateY(-2px); }
+        .btn-entrada { background: #1f5f69; color: white; }
+        .btn-salida { background: #d9534f; color: white; }
+        .btn-disabled { background: #e0e0e0; color: #888; cursor: not-allowed; transform: none; }
+        .btn-disabled:hover { transform: none; }
+
+        .summary-row { display: flex; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 20px; }
+        .summary-item { text-align: center; flex: 1; }
+        .summary-item span { display: block; font-size: 0.8rem; color: #667; margin-bottom: 5px; text-transform: uppercase; }
+        .summary-item strong { font-size: 1.2rem; color: #1a2b3c; }
+
+        /* Formulario de Incapacidad */
+        .file-upload-wrapper { border: 2px dashed #ccd; border-radius: 8px; padding: 30px; text-align: center; background: #fafbfc; margin-bottom: 15px; cursor: pointer; transition: 0.3s; }
+        .file-upload-wrapper:hover { border-color: #1f5f69; background: #f0f7f7; }
+        .file-upload-wrapper i { font-size: 2rem; color: #1f5f69; margin-bottom: 10px; }
+        .file-upload-wrapper p { color: #667; font-size: 0.9rem; }
+        .file-upload-wrapper input[type="file"] { display: none; }
+        .file-name { font-size: 0.85rem; color: #1f5f69; margin-bottom: 15px; display: none; font-weight: bold;}
+        
+        .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #1f5f69; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-submit:hover { background: #174a52; }
+        
+        .flash-alert { background: #fff3cd; color: #856404; padding: 10px 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffeeba; }
+    </style>
+</head>
+<body>
+
+    <!-- Barra Superior -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <i class="fa-solid fa-cube"></i>
+            <h1>Efilogistica</h1>
+            <div class="nav-divider"></div>
+            <span>Mi Jornada</span>
+            <span class="badge"><i class="fa-solid fa-circle" style="font-size: 0.5rem; margin-right: 3px; color: #2e7d32;"></i> Activo</span>
+        </div>
+        <div class="nav-right">
+            <div class="user-profile">
+                <i class="fa-solid fa-circle-user" style="font-size: 1.5rem; color: #1f5f69;"></i>
+                {{ current_user.username }}
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar sesión</a>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <div class="container">
+        <div class="header-title">
+            <h2>Hola, {{ current_user.username }}</h2>
+            <p>Aquí puedes gestionar tu entrada, salida y revisar tus avisos.</p>
+        </div>
+
+        <!-- Mensajes Flash (Notificaciones del sistema) -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash-alert"><i class="fa-solid fa-circle-info"></i> {{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Mensajes del Administrador -->
+        {% for msg in mensajes %}
+            {% if msg.tipo == 'llamado_atencion' %}
+                <div class="msg-atencion">
+                    <strong><i class="fa-solid fa-triangle-exclamation"></i> Llamado de atención:</strong><br>
+                    {{ msg.contenido }}
+                </div>
+            {% else %}
+                <div class="msg-aviso">
+                    <strong><i class="fa-solid fa-bullhorn"></i> Aviso / Recordatorio:</strong><br>
+                    {{ msg.contenido }}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Tarjeta de Fichaje -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-regular fa-clock"></i></div>
+                <div class="card-title">
+                    <h3>Registro de Jornada</h3>
+                    <p>Fecha de hoy: {{ registro_hoy.fecha if registro_hoy else 'Sin registro' }}</p>
+                </div>
+            </div>
+
+            <div class="clock-container">
+                <!-- Reloj en vivo con JavaScript -->
+                <div class="clock-display" id="reloj">00:00:00</div>
+                <div class="date-display" id="fecha"></div>
+
+                <div class="action-buttons">
+                    {% if not registro_hoy or not registro_hoy.hora_entrada %}
+                        <a href="{{ url_for('fichar_entrada') }}" class="btn-fichar btn-entrada">
+                            <i class="fa-solid fa-fingerprint"></i> Registrar ENTRADA
+                        </a>
+                        <button class="btn-fichar btn-disabled" disabled>
+                            <i class="fa-solid fa-door-open"></i> Registrar SALIDA
+                        </button>
+                    {% elif not registro_hoy.hora_salida %}
+                        <button class="btn-fichar btn-disabled" disabled>
+                            <i class="fa-solid fa-check"></i> Entrada Registrada
+                        </button>
+                        <a href="{{ url_for('fichar_salida') }}" class="btn-fichar btn-salida">
+                            <i class="fa-solid fa-door-open"></i> Registrar SALIDA
+                        </a>
+                    {% else %}
+                        <button class="btn-fichar btn-disabled" disabled>
+                            <i class="fa-solid fa-check-double"></i> Jornada Finalizada
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Resumen del día -->
+            <div class="summary-row">
+                <div class="summary-item">
+                    <span>Entrada</span>
+                    <strong>{{ registro_hoy.hora_entrada.strftime('%H:%M') if registro_hoy and registro_hoy.hora_entrada else '--:--' }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Salida</span>
+                    <strong>{{ registro_hoy.hora_salida.strftime('%H:%M') if registro_hoy and registro_hoy.hora_salida else '--:--' }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Horas Extras Hoy</span>
+                    <strong>{{ registro_hoy.horas_extras if registro_hoy else 0 }} h</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Horas Extras Acumuladas -->
+        <div class="card" style="border-left: 4px solid #1f5f69;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="color: #1a2b3c; margin-bottom: 5px;">Horas Extras Acumuladas</h3>
+                    <p style="color: #667; font-size: 0.9rem;">Total acumulado histórico</p>
+                </div>
+                <div style="font-size: 2rem; font-weight: bold; color: #1f5f69;">
+                    {{ total_extras }} <span style="font-size: 1rem; color: #889;">h</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Incapacidades -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fa-solid fa-notes-medical"></i></div>
+                <div class="card-title">
+                    <h3>Subir Incapacidad</h3>
+                    <p>Adjunta tu certificado médico en formato PDF o imagen</p>
+                </div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('subir_incapacidad') }}" enctype="multipart/form-data">
+                <label for="file-upload" class="file-upload-wrapper">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>Haz clic aquí para seleccionar el archivo</p>
+                    <input id="file-upload" type="file" name="archivo" accept=".pdf,.jpg,.png" onchange="mostrarNombreArchivo()">
+                </label>
+                <div id="nombre-archivo" class="file-name"></div>
+                <button type="submit" class="btn-submit"><i class="fa-solid fa-upload"></i> Subir archivo</button>
+            </form>
+        </div>
+
     </div>
-{% endfor %}
 
-<h2>Fichaje de hoy ({{ registro_hoy.fecha if registro_hoy else 'Sin registro' }})</h2>
-{% if not registro_hoy or not registro_hoy.hora_entrada %}
-    <a href="{{ url_for('fichar_entrada') }}"><button>Registrar ENTRADA</button></a>
-{% elif not registro_hoy.hora_salida %}
-    <p>Entrada: {{ registro_hoy.hora_entrada.strftime('%H:%M') }}</p>
-    <a href="{{ url_for('fichar_salida') }}"><button>Registrar SALIDA</button></a>
-{% else %}
-    <p>Entrada: {{ registro_hoy.hora_entrada.strftime('%H:%M') }} — Salida: {{ registro_hoy.hora_salida.strftime('%H:%M') }}</p>
-    <p>Horas extras hoy: {{ registro_hoy.horas_extras }}h</p>
-{% endif %}
+    <script>
+        // Reloj en tiempo real
+        function actualizarReloj() {
+            const ahora = new Date();
+            const horas = String(ahora.getHours()).padStart(2, '0');
+            const minutos = String(ahora.getMinutes()).padStart(2, '0');
+            const segundos = String(ahora.getSeconds()).padStart(2, '0');
+            document.getElementById('reloj').textContent = `${horas}:${minutos}:${segundos}`;
 
-<h2>Horas extras acumuladas: {{ total_extras }}h</h2>
+            const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            let fechaTexto = ahora.toLocaleDateString('es-ES', opcionesFecha);
+            fechaTexto = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+            document.getElementById('fecha').textContent = fechaTexto;
+        }
+        
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
 
-<h2>Subir incapacidad</h2>
-<form method="POST" action="{{ url_for('subir_incapacidad') }}" enctype="multipart/form-data">
-    <input type="file" name="archivo" accept=".pdf,.jpg,.png">
-    <button type="submit">Subir</button>
-</form>
-
-<a href="{{ url_for('logout') }}">Cerrar sesión</a>
-{% endblock %}
+        // Mostrar el nombre del archivo seleccionado
+        function mostrarNombreArchivo() {
+            const input = document.getElementById('file-upload');
+            const nombreDiv = document.getElementById('nombre-archivo');
+            if (input.files.length > 0) {
+                nombreDiv.textContent = "Archivo seleccionado: " + input.files[0].name;
+                nombreDiv.style.display = 'block';
+            } else {
+                nombreDiv.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
