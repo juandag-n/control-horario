@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Panel Administrador — {{ current_user.username }}</h1>
+
+<h2>Crear trabajador</h2>
+<form method="POST" action="{{ url_for('crear_trabajador') }}">
+    <input name="username" placeholder="Usuario" required>
+    <input name="password" type="password" placeholder="Contraseña" required>
+    <button type="submit">Crear</button>
+</form>
+
+<h2>Enviar mensaje</h2>
+<form method="POST" action="{{ url_for('enviar_mensaje') }}">
+    <select name="receptor_id" required>
+        {% for t in trabajadores %}
+        <option value="{{ t.id }}">{{ t.username }}</option>
+        {% endfor %}
+    </select>
+    <select name="tipo" required>
+        <option value="aviso">📢 Aviso / Recordatorio</option>
+        <option value="llamado_atencion">⚠️ Llamado de atención</option>
+    </select>
+    <input name="contenido" placeholder="Mensaje" required>
+    <button type="submit">Enviar</button>
+</form>
+
+<h2>Últimos registros</h2>
+<table>
+    <tr><th>ID</th><th>Trabajador</th><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Extras</th><th>Ajustar</th></tr>
+    {% for r in registros %}
+    <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.usuario_id }}</td>
+        <td>{{ r.fecha }}</td>
+        <td>{{ r.hora_entrada.strftime('%H:%M') if r.hora_entrada else '-' }}</td>
+        <td>{{ r.hora_salida.strftime('%H:%M') if r.hora_salida else '-' }}</td>
+        <td>{{ r.horas_extras }}h</td>
+        <td>
+            <form method="POST" action="{{ url_for('ajustar_horario', registro_id=r.id) }}" style="display:inline">
+                <input type="time" name="hora_entrada">
+                <input type="time" name="hora_salida">
+                <button type="submit">Guardar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="{{ url_for('logout') }}">Cerrar sesión</a>
+{% endblock %}

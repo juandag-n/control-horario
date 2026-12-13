@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Bienvenido, {{ current_user.username }}</h1>
+
+{% for msg in mensajes %}
+    <div class="{% if msg.tipo == 'llamado_atencion' %}atencion{% else %}aviso{% endif %}">
+        <strong>{% if msg.tipo == 'llamado_atencion' %}⚠️ Llamado de atención{% else %}📢 Aviso{% endif %}:</strong>
+        {{ msg.contenido }}
+    </div>
+{% endfor %}
+
+<h2>Fichaje de hoy ({{ registro_hoy.fecha if registro_hoy else 'Sin registro' }})</h2>
+{% if not registro_hoy or not registro_hoy.hora_entrada %}
+    <a href="{{ url_for('fichar_entrada') }}"><button>Registrar ENTRADA</button></a>
+{% elif not registro_hoy.hora_salida %}
+    <p>Entrada: {{ registro_hoy.hora_entrada.strftime('%H:%M') }}</p>
+    <a href="{{ url_for('fichar_salida') }}"><button>Registrar SALIDA</button></a>
+{% else %}
+    <p>Entrada: {{ registro_hoy.hora_entrada.strftime('%H:%M') }} — Salida: {{ registro_hoy.hora_salida.strftime('%H:%M') }}</p>
+    <p>Horas extras hoy: {{ registro_hoy.horas_extras }}h</p>
+{% endif %}
+
+<h2>Horas extras acumuladas: {{ total_extras }}h</h2>
+
+<h2>Subir incapacidad</h2>
+<form method="POST" action="{{ url_for('subir_incapacidad') }}" enctype="multipart/form-data">
+    <input type="file" name="archivo" accept=".pdf,.jpg,.png">
+    <button type="submit">Subir</button>
+</form>
+
+<a href="{{ url_for('logout') }}">Cerrar sesión</a>
+{% endblock %}

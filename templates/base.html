@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control Horario</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; }
+        .flash { background: #ffe0e0; border: 1px solid red; padding: 8px; margin: 8px 0; }
+        .aviso { border: 2px solid #1976d2; background: #e3f2fd; padding: 10px; margin: 10px 0; }
+        .atencion { border: 2px solid #d32f2f; background: #ffebee; padding: 10px; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        button { padding: 8px 14px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</body>
+</html>
