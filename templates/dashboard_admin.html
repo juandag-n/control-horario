@@ -24,16 +24,19 @@
         .btn-logout:hover { background: #f0f0f0; }
 
         /* Contenedor Principal */
-        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
         .header-title h2 { color: #1a2b3c; font-size: 1.6rem; margin-bottom: 5px; }
         .header-title p { color: #667; font-size: 0.9rem; margin-bottom: 20px; }
         .breadcrumb { font-size: 0.85rem; color: #889; margin-bottom: 25px; }
 
-        /* Tarjetas (Grid) */
-        .grid-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; border-top: 4px solid #1f5f69; }
+        /* Tarjetas (Grid de 3 columnas) */
+        .grid-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+        @media (max-width: 1024px) {
+            .grid-cards { grid-template-columns: 1fr; }
+        }
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; border-top: 4px solid #1f5f69; display: flex; flex-direction: column; justify-content: space-between; }
         .card-header { display: flex; gap: 15px; margin-bottom: 20px; }
-        .card-icon { background: #e0f2f1; color: #1f5f69; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 8px; font-size: 1.2rem; }
+        .card-icon { background: #e0f2f1; color: #1f5f69; width: 40px; height: 40px; flex-shrink: 0; display: flex; justify-content: center; align-items: center; border-radius: 8px; font-size: 1.2rem; }
         .card-title h3 { color: #1a2b3c; font-size: 1.1rem; margin-bottom: 3px; }
         .card-title p { color: #889; font-size: 0.8rem; }
 
@@ -41,12 +44,18 @@
         .form-group { margin-bottom: 15px; text-align: left; }
         .form-group label { display: block; font-size: 0.85rem; color: #445; margin-bottom: 6px; font-weight: 600; }
         .input-wrapper { position: relative; }
-        .input-wrapper i { position: absolute; left: 12px; top: 12px; color: #99a; }
-        .input-wrapper input, .input-wrapper select, .input-wrapper textarea { width: 100%; padding: 10px 10px 10px 35px; border: 1px solid #ccd; border-radius: 8px; font-size: 0.9rem; outline: none; }
-        .input-wrapper textarea { resize: vertical; min-height: 60px; padding-top: 12px; }
+        .input-wrapper i.icon-left { position: absolute; left: 12px; top: 12px; color: #99a; }
+        .input-wrapper i.icon-right { position: absolute; right: 12px; top: 12px; color: #778; cursor: pointer; }
+        .input-wrapper i.icon-right:hover { color: #1f5f69; }
+        .input-wrapper input, .input-wrapper select, .input-wrapper textarea { width: 100%; padding: 10px 35px 10px 35px; border: 1px solid #ccd; border-radius: 8px; font-size: 0.9rem; outline: none; }
+        .input-wrapper textarea { resize: vertical; min-height: 60px; padding-top: 12px; padding-right: 12px; }
         .input-wrapper input:focus, .input-wrapper select:focus, .input-wrapper textarea:focus { border-color: #1f5f69; }
         .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #1f5f69; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
         .btn-submit:hover { background: #174a52; }
+
+        /* Resumen de Jornada */
+        .shift-summary { background: #f4f9f9; border: 1px dashed #1f5f69; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #1f5f69; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         /* Tablas */
         .table-card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; overflow: hidden; margin-bottom: 20px; }
@@ -64,8 +73,12 @@
         .btn-adjust { background: white; border: 1px solid #ccd; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; color: #445; display: inline-flex; align-items: center; gap: 5px; }
         .btn-adjust:hover { background: #f4f7f9; }
         
+        /* Celda de contraseña visible */
+        .pass-cell { display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0; font-family: monospace; font-size: 0.88rem; }
+        .btn-eye-table { background: none; border: none; color: #1f5f69; cursor: pointer; font-size: 0.9rem; padding: 2px; }
+
         .form-ajuste { display: flex; gap: 5px; align-items: center; }
-        .form-ajuste input { width: 70px; padding: 5px; border: 1px solid #ccd; border-radius: 4px; font-size: 0.8rem; }
+        .form-ajuste input { width: 85px; padding: 5px; border: 1px solid #ccd; border-radius: 4px; font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -93,7 +106,7 @@
     <div class="container">
         <div class="header-title">
             <h2>Panel Administrador — {{ current_user.username }}</h2>
-            <p>Control de personal, avisos y registro de jornada</p>
+            <p>Control de personal, horarios de jornada, avisos y registro</p>
         </div>
         <div class="breadcrumb">Dashboard / Panel</div>
 
@@ -101,81 +114,124 @@
         {% with messages = get_flashed_messages() %}
           {% if messages %}
             {% for message in messages %}
-              <div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffeeba;">{{ message }}</div>
+              <div style="background: #fff3cd; color: #856404; padding: 10px 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffeeba;">{{ message }}</div>
             {% endfor %}
           {% endif %}
         {% endwith %}
 
-        <!-- Tarjetas de Formulario -->
+        <!-- Tarjetas de Formulario (3 Columnas) -->
         <div class="grid-cards">
-            <!-- Crear Trabajador -->
+            
+            <!-- 1. Crear Trabajador -->
             <div class="card">
-                <div class="card-header">
-                    <div class="card-icon"><i class="fa-solid fa-user-plus"></i></div>
-                    <div class="card-title">
-                        <h3>Crear trabajador</h3>
-                        <p>Registrar nuevo empleado en el sistema</p>
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fa-solid fa-user-plus"></i></div>
+                        <div class="card-title">
+                            <h3>Crear trabajador</h3>
+                            <p>Registrar nuevo empleado en el sistema</p>
+                        </div>
                     </div>
+                    <form method="POST" action="{{ url_for('crear_trabajador') }}" id="formCrear">
+                        <div class="form-group">
+                            <label>Usuario</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-user icon-left"></i>
+                                <input name="username" placeholder="Nombre de usuario" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-lock icon-left"></i>
+                                <input type="password" id="inputPassCrear" name="password" placeholder="Escribe la contraseña" required>
+                                <i class="fa-regular fa-eye icon-right" onclick="toggleInputPass('inputPassCrear', this)" title="Mostrar/Ocultar contraseña"></i>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-                <form method="POST" action="{{ url_for('crear_trabajador') }}">
-                    <div class="form-group">
-                        <label>Usuario</label>
-                        <div class="input-wrapper">
-                            <i class="fa-regular fa-user"></i>
-                            <input name="username" placeholder="Nombre de usuario" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Contraseña</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-lock"></i>
-                            <input type="password" name="password" placeholder="••••••••••••" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-submit"><i class="fa-solid fa-plus"></i> Crear trabajador</button>
-                </form>
+                <button type="submit" form="formCrear" class="btn-submit"><i class="fa-solid fa-plus"></i> Crear trabajador</button>
             </div>
 
-            <!-- Enviar Mensaje -->
+            <!-- 2. Configurar Horario de Jornada (NUEVO) -->
             <div class="card">
-                <div class="card-header">
-                    <div class="card-icon"><i class="fa-regular fa-paper-plane"></i></div>
-                    <div class="card-title">
-                        <h3>Enviar mensaje</h3>
-                        <p>Difusión instantánea a trabajadores</p>
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fa-regular fa-clock"></i></div>
+                        <div class="card-title">
+                            <h3>Horario de Jornada</h3>
+                            <p>Define hora de ingreso y salida oficial</p>
+                        </div>
                     </div>
+                    <form method="POST" action="{{ url_for('actualizar_horario') }}" id="formHorario">
+                        <div class="time-row">
+                            <div class="form-group">
+                                <label>Hora de ingreso</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-right-to-bracket icon-left"></i>
+                                    <input type="time" id="horaIngreso" name="hora_entrada" value="{{ horario.entrada if horario else '08:00' }}" onchange="calcularJornada()" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Hora de salida</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-right-from-bracket icon-left"></i>
+                                    <input type="time" id="horaSalida" name="hora_salida" value="{{ horario.salida if horario else '16:00' }}" onchange="calcularJornada()" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="shift-summary">
+                            <span><i class="fa-solid fa-hourglass-half"></i> Duración programada:</span>
+                            <strong id="duracionTexto">8h 00m</strong>
+                        </div>
+                    </form>
                 </div>
-                <form method="POST" action="{{ url_for('enviar_mensaje') }}">
-                    <div class="form-group">
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-bullhorn"></i>
-                            <select name="tipo" required>
-                                <option value="aviso">📢 Aviso / Recordatorio</option>
-                                <option value="llamado_atencion">⚠️ Llamado de atención</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Mensaje</label>
-                        <div class="input-wrapper">
-                            <i class="fa-regular fa-comment-dots" style="top: 12px;"></i>
-                            <textarea name="contenido" placeholder="Escribe el aviso o recordatorio aquí..." required></textarea>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Para:</label>
-                        <div class="input-wrapper">
-                            <i class="fa-regular fa-user"></i>
-                            <select name="receptor_id" required>
-                                {% for t in usuarios %}
-                                <option value="{{ t.id }}">{{ t.username }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-submit"><i class="fa-regular fa-paper-plane"></i> Enviar mensaje</button>
-                </form>
+                <button type="submit" form="formHorario" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Guardar horario</button>
             </div>
+
+            <!-- 3. Enviar Mensaje -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fa-regular fa-paper-plane"></i></div>
+                        <div class="card-title">
+                            <h3>Enviar mensaje</h3>
+                            <p>Difusión instantánea a trabajadores</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('enviar_mensaje') }}" id="formMensaje">
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-bullhorn icon-left"></i>
+                                <select name="tipo" required>
+                                    <option value="aviso">📢 Aviso / Recordatorio</option>
+                                    <option value="llamado_atencion">⚠️ Llamado de atención</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensaje</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-comment-dots icon-left"></i>
+                                <textarea name="contenido" placeholder="Ej: Mañana entramos a las 9:30 AM y salimos a las 3:00 PM..." required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Para:</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-user icon-left"></i>
+                                <select name="receptor_id" required>
+                                    {% for t in usuarios %}
+                                    <option value="{{ t.id }}">{{ t.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <button type="submit" form="formMensaje" class="btn-submit"><i class="fa-regular fa-paper-plane"></i> Enviar mensaje</button>
+            </div>
+
         </div>
 
         <!-- Tabla de Gestión de Trabajadores -->
@@ -188,6 +244,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Usuario</th>
+                        <th>Contraseña</th>
                         <th>Rol</th>
                         <th>Acciones</th>
                     </tr>
@@ -205,6 +262,16 @@
                             </div>
                         </td>
                         <td>
+                            <!-- Muestra la contraseña guardada en texto plano (t.password_plano) -->
+                            {% set clave = t.password_plano if t.password_plano is defined and t.password_plano else 'No registrada' %}
+                            <div class="pass-cell">
+                                <span id="pass-text-{{ t.id }}" data-pass="{{ clave }}">••••••••</span>
+                                <button type="button" class="btn-eye-table" onclick="toggleTablePass({{ t.id }}, this)" title="Ver/Ocultar contraseña">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
                             {% if t.rol == 'admin' %}
                                 <span style="color: #1f5f69; font-weight: bold;">Administrador</span>
                             {% else %}
@@ -216,7 +283,7 @@
                             <div style="display: flex; gap: 8px; align-items: center;">
                                 <!-- Formulario para cambiar contraseña -->
                                 <form method="POST" action="{{ url_for('cambiar_password', usuario_id=t.id) }}" style="display: flex; gap: 5px; margin: 0;">
-                                    <input type="text" name="nueva_password" placeholder="Nueva clave" required style="width: 100px; padding: 5px; border: 1px solid #ccd; border-radius: 4px; font-size: 0.8rem;">
+                                    <input type="text" name="nueva_password" placeholder="Nueva clave" required style="width: 110px; padding: 5px 8px; border: 1px solid #ccd; border-radius: 4px; font-size: 0.8rem;">
                                     <button type="submit" class="btn-adjust" style="color: #1f5f69; border-color: #1f5f69;" onclick="return confirm('¿Seguro que quieres cambiar la contraseña de este trabajador?');">
                                         <i class="fa-solid fa-key"></i> Cambiar
                                     </button>
@@ -305,6 +372,59 @@
             </div>
         </div>
     </div>
+
+    <script>
+        // Mostrar/ocultar contraseña en el formulario de creación
+        function toggleInputPass(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        // Mostrar/ocultar contraseña en la tabla de trabajadores
+        function toggleTablePass(userId, btn) {
+            const span = document.getElementById(`pass-text-${userId}`);
+            const icon = btn.querySelector("i");
+            const realPass = span.getAttribute("data-pass");
+
+            if (span.textContent === "••••••••") {
+                span.textContent = realPass;
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                span.textContent = "••••••••";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        // Calcular duración entre hora de ingreso y hora de salida
+        function calcularJornada() {
+            const entrada = document.getElementById("horaIngreso").value;
+            const salida = document.getElementById("horaSalida").value;
+            const texto = document.getElementById("duracionTexto");
+
+            if (entrada && salida) {
+                const [h1, m1] = entrada.split(":").map(Number);
+                const [h2, m2] = salida.split(":").map(Number);
+                let diffMin = (h2 * 60 + m2) - (h1 * 60 + m1);
+                if (diffMin < 0) diffMin += 24 * 60; // por si cruza medianoche
+                const horas = Math.floor(diffMin / 60);
+                const mins = diffMin % 60;
+                texto.textContent = `${horas}h ${mins.toString().padStart(2, '0')}m`;
+            }
+        }
+
+        // Ejecutar al cargar la página
+        window.addEventListener("DOMContentLoaded", calcularJornada);
+    </script>
 
 </body>
 </html>
