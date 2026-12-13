@@ -187,6 +187,8 @@ def init_db():
             db.session.add(admin)
             db.session.commit()
 
+# Esto crea la base de datos cuando Render arranca el servidor
+init_db()
+
 if __name__ == '__main__':
-    init_db()
     app.run(debug=True)
