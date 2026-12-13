@@ -179,7 +179,6 @@ def crear_trabajador():
     flash(f'Trabajador "{username}" creado.')
     return redirect(url_for('admin_dashboard'))
 
-# --- NUEVA RUTA PARA ELIMINAR TRABAJADORES ---
 @app.route('/admin/eliminar_trabajador/<int:usuario_id>', methods=['POST'])
 @login_required
 def eliminar_trabajador(usuario_id):
@@ -188,18 +187,14 @@ def eliminar_trabajador(usuario_id):
     
     trabajador = Usuario.query.get_or_404(usuario_id)
     
-    # Validación de seguridad extra por si intentan borrar al admin
     if trabajador.rol == 'admin':
         flash('No puedes eliminar a un administrador.')
         return redirect(url_for('admin_dashboard'))
         
     try:
-        # Eliminamos los registros asociados para no dejar basura en la base de datos
         RegistroHorario.query.filter_by(usuario_id=usuario_id).delete()
         Mensaje.query.filter((Mensaje.emisor_id == usuario_id) | (Mensaje.receptor_id == usuario_id)).delete()
         Incapacidad.query.filter_by(usuario_id=usuario_id).delete()
-        
-        # Eliminamos al usuario
         db.session.delete(trabajador)
         db.session.commit()
         flash(f'Trabajador "{trabajador.username}" eliminado correctamente.')
@@ -207,6 +202,24 @@ def eliminar_trabajador(usuario_id):
         db.session.rollback()
         flash(f'Error al eliminar: {str(e)}')
         
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/cambiar_password/<int:usuario_id>', methods=['POST'])
+@login_required
+def cambiar_password(usuario_id):
+    if current_user.rol != 'admin':
+        return redirect(url_for('dashboard'))
+    
+    trabajador = Usuario.query.get_or_404(usuario_id)
+    nueva_password = request.form.get('nueva_password')
+    
+    if not nueva_password or len(nueva_password) < 4:
+        flash('La contraseña debe tener al menos 4 caracteres.')
+        return redirect(url_for('admin_dashboard'))
+        
+    trabajador.set_password(nueva_password)
+    db.session.commit()
+    flash(f'Contraseña de "{trabajador.username}" actualizada a: {nueva_password}')
     return redirect(url_for('admin_dashboard'))
 
 def init_db():
