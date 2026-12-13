@@ -9,11 +9,13 @@ class Usuario(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
+    password_plano = db.Column(db.String(100)) # <-- NUEVO: Para que el admin vea la clave
     rol = db.Column(db.String(20), nullable=False, default='trabajador')
     activo = db.Column(db.Boolean, default=True)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
+        self.password_plano = password # <-- Guardamos la clave en texto plano
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
@@ -40,3 +42,9 @@ class Incapacidad(db.Model):
     usuario_id = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
     archivo = db.Column(db.String(300), nullable=False)
     fecha_subida = db.Column(db.DateTime, default=datetime.utcnow)
+
+# NUEVA TABLA: Para guardar la hora de ingreso y salida configurada
+class Configuracion(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    hora_entrada = db.Column(db.String(5), default='08:00')
+    hora_salida = db.Column(db.String(5), default='16:00')
