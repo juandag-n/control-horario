@@ -124,21 +124,25 @@
             align-items: center;
         }
 
-        .input-wrapper i {
+        /* Icono de la izquierda (candado / usuario) */
+        .input-wrapper .icon-left {
             position: absolute;
             left: 15px;
             color: #888;
+            z-index: 5;
         }
 
         .input-wrapper input {
             width: 100%;
-            padding: 12px 15px 12px 40px;
+            padding: 12px 40px 12px 40px; /* Espacio a la izquierda y derecha */
             border: 1px solid rgba(0, 0, 0, 0.1);
             border-radius: 8px;
             background: rgba(255, 255, 255, 0.9);
             font-size: 1rem;
             outline: none;
             transition: 0.3s;
+            position: relative;
+            z-index: 1;
         }
 
         .input-wrapper input:focus {
@@ -146,11 +150,13 @@
             box-shadow: 0 0 0 3px rgba(255, 140, 117, 0.2);
         }
 
-        .eye-icon {
+        /* Icono de la derecha (el ojito) */
+        .input-wrapper .icon-right {
             position: absolute;
             right: 15px;
             cursor: pointer;
             color: #888;
+            z-index: 5;
         }
 
         /* Opciones debajo de la contraseña */
@@ -244,7 +250,7 @@
             <div class="input-group">
                 <label>Usuario</label>
                 <div class="input-wrapper">
-                    <i class="fa-regular fa-user"></i>
+                    <i class="fa-regular fa-user icon-left"></i>
                     <input type="text" name="username" placeholder="Ingresa tu usuario" required>
                 </div>
             </div>
@@ -252,9 +258,10 @@
             <div class="input-group">
                 <label>Contraseña</label>
                 <div class="input-wrapper">
-                    <i class="fa-solid fa-lock"></i>
+                    <i class="fa-solid fa-lock icon-left"></i>
                     <input type="password" name="password" id="password" placeholder="••••••••••••" required>
-                    <i class="fa-regular fa-eye eye-icon" onclick="togglePassword()"></i>
+                    <!-- Forzamos el ojito a la derecha con un estilo directo -->
+                    <i class="fa-regular fa-eye icon-right" onclick="togglePassword()" style="pointer-events: auto; z-index: 10;"></i>
                 </div>
             </div>
 
@@ -273,7 +280,7 @@
     <script>
         function togglePassword() {
             var passwordInput = document.getElementById("password");
-            var icon = document.querySelector(".eye-icon");
+            var icon = document.querySelector(".icon-right");
             if (passwordInput.type === "password") {
                 passwordInput.type = "text";
                 icon.classList.remove("fa-eye");
