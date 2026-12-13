@@ -49,9 +49,10 @@ def dashboard():
 def admin_dashboard():
     if current_user.rol != 'admin':
         return redirect(url_for('dashboard'))
-    trabajadores = Usuario.query.filter_by(rol='trabajador').all()
+    # Traemos a todos los usuarios para la tabla de gestión (incluyendo al admin)
+    usuarios = Usuario.query.all()
     registros = RegistroHorario.query.order_by(RegistroHorario.fecha.desc()).limit(50).all()
-    return render_template('dashboard_admin.html', trabajadores=trabajadores, registros=registros)
+    return render_template('dashboard_admin.html', usuarios=usuarios, registros=registros)
 
 @app.route('/trabajador')
 @login_required
@@ -176,6 +177,36 @@ def crear_trabajador():
     db.session.add(nuevo)
     db.session.commit()
     flash(f'Trabajador "{username}" creado.')
+    return redirect(url_for('admin_dashboard'))
+
+# --- NUEVA RUTA PARA ELIMINAR TRABAJADORES ---
+@app.route('/admin/eliminar_trabajador/<int:usuario_id>', methods=['POST'])
+@login_required
+def eliminar_trabajador(usuario_id):
+    if current_user.rol != 'admin':
+        return redirect(url_for('dashboard'))
+    
+    trabajador = Usuario.query.get_or_404(usuario_id)
+    
+    # Validación de seguridad extra por si intentan borrar al admin
+    if trabajador.rol == 'admin':
+        flash('No puedes eliminar a un administrador.')
+        return redirect(url_for('admin_dashboard'))
+        
+    try:
+        # Eliminamos los registros asociados para no dejar basura en la base de datos
+        RegistroHorario.query.filter_by(usuario_id=usuario_id).delete()
+        Mensaje.query.filter((Mensaje.emisor_id == usuario_id) | (Mensaje.receptor_id == usuario_id)).delete()
+        Incapacidad.query.filter_by(usuario_id=usuario_id).delete()
+        
+        # Eliminamos al usuario
+        db.session.delete(trabajador)
+        db.session.commit()
+        flash(f'Trabajador "{trabajador.username}" eliminado correctamente.')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al eliminar: {str(e)}')
+        
     return redirect(url_for('admin_dashboard'))
 
 def init_db():
