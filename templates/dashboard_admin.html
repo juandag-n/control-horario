@@ -48,8 +48,8 @@
         .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #1f5f69; color: white; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
         .btn-submit:hover { background: #174a52; }
 
-        /* Tabla */
-        .table-card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; overflow: hidden; }
+        /* Tablas */
+        .table-card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #edf2f7; overflow: hidden; margin-bottom: 20px; }
         .table-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7; }
         .table-header h3 { color: #1a2b3c; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
         .table-actions { display: flex; gap: 10px; }
@@ -167,7 +167,7 @@
                         <div class="input-wrapper">
                             <i class="fa-regular fa-user"></i>
                             <select name="receptor_id" required>
-                                {% for t in trabajadores %}
+                                {% for t in usuarios %}
                                 <option value="{{ t.id }}">{{ t.username }}</option>
                                 {% endfor %}
                             </select>
@@ -176,6 +176,56 @@
                     <button type="submit" class="btn-submit"><i class="fa-regular fa-paper-plane"></i> Enviar mensaje</button>
                 </form>
             </div>
+        </div>
+
+        <!-- NUEVA Tabla de Gestión de Trabajadores -->
+        <div class="table-card">
+            <div class="table-header">
+                <h3><i class="fa-solid fa-users"></i> Gestión de Trabajadores</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in usuarios %}
+                    <tr>
+                        <td>#{{ "%03d"|format(t.id) }}</td>
+                        <td>
+                            <div style="display:flex; align-items:center;">
+                                <div class="avatar" style="background-color: hsl({{ (t.id * 137) % 360 }}, 70%, 50%);">
+                                    {{ t.username[0]|upper }}
+                                </div>
+                                {{ t.username }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if t.rol == 'admin' %}
+                                <span style="color: #1f5f69; font-weight: bold;">Administrador</span>
+                            {% else %}
+                                Trabajador
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if t.rol != 'admin' %}
+                            <form method="POST" action="{{ url_for('eliminar_trabajador', usuario_id=t.id) }}" onsubmit="return confirm('¿Estás seguro de que quieres eliminar a este trabajador? Se borrarán todos sus registros.');">
+                                <button type="submit" class="btn-adjust" style="color: #d9534f; border-color: #d9534f;">
+                                    <i class="fa-solid fa-trash"></i> Eliminar
+                                </button>
+                            </form>
+                            {% else %}
+                            <span style="color:#aaa; font-size:0.8rem;">Protegido</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
 
         <!-- Tabla de Registros -->
@@ -208,7 +258,6 @@
                         <td>#{{ "%03d"|format(r.id) }}</td>
                         <td>
                             <div style="display:flex; align-items:center;">
-                                <!-- Genera un color aleatorio basado en el ID para el avatar -->
                                 <div class="avatar" style="background-color: hsl({{ (r.usuario_id * 137) % 360 }}, 70%, 50%);">
                                     {{ r.usuario_id }}
                                 </div>
