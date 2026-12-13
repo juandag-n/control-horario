@@ -3,7 +3,7 @@ from datetime import datetime, time
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
-from models import db, Usuario, RegistroHorario, Mensaje, Incapacidad
+from models import db, Usuario, RegistroHorario, Mensaje, Incapacidad, Configuracion
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'cambia-esta-clave-en-produccion'
@@ -49,10 +49,17 @@ def dashboard():
 def admin_dashboard():
     if current_user.rol != 'admin':
         return redirect(url_for('dashboard'))
-    # Traemos a todos los usuarios para la tabla de gestión (incluyendo al admin)
     usuarios = Usuario.query.all()
     registros = RegistroHorario.query.order_by(RegistroHorario.fecha.desc()).limit(50).all()
-    return render_template('dashboard_admin.html', usuarios=usuarios, registros=registros)
+    
+    # Obtenemos la configuración del horario (si no existe, creamos una por defecto)
+    horario = Configuracion.query.first()
+    if not horario:
+        horario = Configuracion(hora_entrada='08:00', hora_salida='16:00')
+        db.session.add(horario)
+        db.session.commit()
+
+    return render_template('dashboard_admin.html', usuarios=usuarios, registros=registros, horario=horario)
 
 @app.route('/trabajador')
 @login_required
@@ -64,23 +71,39 @@ def trabajador_dashboard():
     mensajes = Mensaje.query.filter_by(receptor_id=current_user.id, leido=False).order_by(Mensaje.fecha.desc()).all()
     from sqlalchemy import func
     total_extras = db.session.query(func.sum(RegistroHorario.horas_extras)).filter(RegistroHorario.usuario_id == current_user.id).scalar() or 0.0
-    return render_template('dashboard_trabajador.html', registro_hoy=registro_hoy, mensajes=mensajes, total_extras=round(total_extras, 2))
+    
+    horario = Configuracion.query.first()
+    
+    return render_template('dashboard_trabajador.html', registro_hoy=registro_hoy, mensajes=mensajes, total_extras=round(total_extras, 2), horario=horario)
 
 @app.route('/fichar_entrada')
 @login_required
 def fichar_entrada():
     if current_user.rol != 'trabajador':
         return redirect(url_for('dashboard'))
+        
     ahora = datetime.now()
-    hora_permitida = time(8, 0)
-    hora_limite = time(8, 15)
+    
+    # Lógica para leer la hora permitida desde la base de datos
+    config = Configuracion.query.first()
+    if config:
+        h_ent, m_ent = map(int, config.hora_entrada.split(':'))
+        hora_permitida = time(h_ent, m_ent)
+        # Damos 15 minutos de margen después de la hora configurada
+        hora_limite = time(h_ent, m_ent + 15 if m_ent + 15 < 60 else 59)
+    else:
+        hora_permitida = time(8, 0)
+        hora_limite = time(8, 15)
+
     if not (hora_permitida <= ahora.time() <= hora_limite):
         flash('Esta no es la hora indicada para registrar la entrada.')
         return redirect(url_for('trabajador_dashboard'))
+        
     hoy = ahora.date()
     if RegistroHorario.query.filter_by(usuario_id=current_user.id, fecha=hoy).first():
         flash('Ya registraste tu entrada hoy.')
         return redirect(url_for('trabajador_dashboard'))
+        
     nuevo = RegistroHorario(usuario_id=current_user.id, fecha=hoy, hora_entrada=ahora)
     db.session.add(nuevo)
     db.session.commit()
@@ -100,11 +123,26 @@ def fichar_salida():
     if registro.hora_salida:
         flash('Ya registraste tu salida hoy.')
         return redirect(url_for('trabajador_dashboard'))
+        
     ahora = datetime.now()
     registro.hora_salida = ahora
+    
+    # Calculamos la duración real
     duracion = (ahora - registro.hora_entrada).total_seconds() / 3600
-    registro.horas_extras = max(0, duracion - 8)
+    
+    # Calculamos las horas extras basadas en el horario configurado
+    config = Configuracion.query.first()
+    horas_jornada = 8 # Por defecto
+    if config:
+        h1, m1 = map(int, config.hora_entrada.split(':'))
+        h2, m2 = map(int, config.hora_salida.split(':'))
+        diff_min = (h2 * 60 + m2) - (h1 * 60 + m1)
+        if diff_min < 0: diff_min += 24 * 60
+        horas_jornada = diff_min / 60
+        
+    registro.horas_extras = max(0, duracion - horas_jornada)
     db.session.commit()
+    
     flash(f'Salida registrada. Horas extras: {registro.horas_extras:.2f}h')
     return redirect(url_for('trabajador_dashboard'))
 
@@ -222,6 +260,28 @@ def cambiar_password(usuario_id):
     flash(f'Contraseña de "{trabajador.username}" actualizada a: {nueva_password}')
     return redirect(url_for('admin_dashboard'))
 
+# NUEVA RUTA: Para guardar la configuración del horario
+@app.route('/admin/actualizar_horario', methods=['POST'])
+@login_required
+def actualizar_horario():
+    if current_user.rol != 'admin':
+        return redirect(url_for('dashboard'))
+    
+    hora_entrada = request.form.get('hora_entrada')
+    hora_salida = request.form.get('hora_salida')
+    
+    config = Configuracion.query.first()
+    if not config:
+        config = Configuracion()
+        db.session.add(config)
+        
+    config.hora_entrada = hora_entrada
+    config.hora_salida = hora_salida
+    db.session.commit()
+    
+    flash('Horario de jornada actualizado correctamente.')
+    return redirect(url_for('admin_dashboard'))
+
 def init_db():
     with app.app_context():
         db.create_all()
@@ -231,7 +291,6 @@ def init_db():
             db.session.add(admin)
             db.session.commit()
 
-# Esto crea la base de datos cuando Render arranca el servidor
 init_db()
 
 if __name__ == '__main__':
